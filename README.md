@@ -55,7 +55,7 @@ notebook 里没有写死任何个人信息，域名、隧道 token 和 API key �
 | 运行时选 G4 | 03、04 需要 96GB 显存；没有 G4 只能用 02 |
 | （可选）调参数 | 03 第 3 步：`LONG_CONTEXT`（1M / 256K）、`PARALLEL`（并发数）；04 第 3 步：`CTX`、`SLOTS` |
 
-Drive 里用到的路径（不存在会自动创建）：`My Drive/models/secrets.json`、`My Drive/models/bin/`（编译结果缓存）。
+Drive 里用到的路径（不存在会自动创建）：`My Drive/models/secrets.json`、`My Drive/models/bin/`（编译结果缓存）、`My Drive/models/check_runtime.py`（下载前的 GPU/磁盘预检，来自 `scripts/check_runtime.py`；`setup_tunnel.sh` 会同步过去，notebook 里没有时也会尝试从 GitHub 拉取）。
 
 ## 注意
 

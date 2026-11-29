@@ -52,11 +52,16 @@ json.dump({"CF_TUNNEL_TOKEN": os.environ["TOKEN"], "CF_HOSTNAME": os.environ["HO
            "LLM_API_KEY": os.environ["KEY"]}, open(sys.argv[1], "w"), indent=1)
 EOF
 chmod 600 "$DRV/secrets.json"
+
+# 5. 同步运行时预检脚本到 Drive（notebook 第 1 步会 import）
+cp "$REPO_DIR/scripts/check_runtime.py" "$DRV/check_runtime.py"
+
 printf 'COLAB_LLM_URL=https://%s/v1\nCOLAB_LLM_KEY=%s\nCOLAB_LLM_MODEL=qwen3.8-27b\n' "$HOST" "$KEY" > "$REPO_DIR/.env"
 chmod 600 "$REPO_DIR/.env"
 
 echo
 echo "完成："
 echo "  Colab 读取: $DRV/secrets.json"
+echo "  预检脚本:   $DRV/check_runtime.py"
 echo "  本地客户端: $REPO_DIR/.env（API key 在这里）"
 echo "  调用地址:   https://$HOST/v1"
