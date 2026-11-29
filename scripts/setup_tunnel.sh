@@ -1,29 +1,90 @@
 #!/usr/bin/env bash
-# 在 Mac 上一次性配置 Cloudflare 固定隧道，并生成 Colab 要读的 secrets.json 和本地的 .env
+# 一次性配置 Cloudflare 固定隧道，并生成 Colab 要读的 secrets.json 和本地的 .env
 #
 # 用法：
 #   ./scripts/setup_tunnel.sh llm.example.com [Drive 里 models 文件夹的路径]
 #
-# 第二个参数省略时，自动查找 Google Drive 桌面版的 "My Drive/models"（只有一个账号时）。
+# 第二个参数省略时，自动查找 Google Drive 桌面版的 models 目录：
+#   - macOS: ~/Library/CloudStorage/GoogleDrive-*/My Drive/models
+#   - WSL / Linux 看 Windows 盘符: /mnt/<盘符>/{My Drive|我的云端硬盘}/models
 # 没装 Drive 桌面版：传一个本地目录，之后手动把生成的 secrets.json 上传到 Drive 的 models/ 里。
+#
+# Windows + WSL 示例（Google Drive 常在 G:，且默认不会出现在 /mnt/g）：
+#   sudo mkdir -p /mnt/g && sudo mount -t drvfs G: /mnt/g
+#   ./scripts/setup_tunnel.sh llm.example.com "/mnt/g/我的云端硬盘/models"
 set -euo pipefail
 
 HOST="${1:?用法: $0 <子域名，如 llm.example.com> [Drive models 目录]}"
 TUNNEL_NAME="${TUNNEL_NAME:-colab-llm}"
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
+# Google Drive 根目录在中英文系统下名字不同
+DRIVE_ROOT_NAMES=("My Drive" "我的云端硬盘")
+
+find_drive_models_dirs() {
+  local -a found=()
+  local d name root
+
+  # macOS Google Drive 桌面版
+  shopt -s nullglob
+  for d in "$HOME"/Library/CloudStorage/GoogleDrive-*; do
+    for name in "${DRIVE_ROOT_NAMES[@]}"; do
+      root="$d/$name"
+      [[ -d "$root" ]] && found+=("$root/models")
+    done
+  done
+
+  # WSL：Google Drive 虚拟盘（常见 G:）默认不在 /mnt 里，尝试用 drvfs 挂上
+  if grep -qi microsoft /proc/version 2>/dev/null; then
+    local letter mount
+    for letter in g h i d e f; do
+      mount="/mnt/$letter"
+      if [[ ! -d "$mount/My Drive" && ! -d "$mount/我的云端硬盘" ]]; then
+        # 盘符在 Windows 上存在时再挂（不存在会失败，忽略）
+        if command -v powershell.exe >/dev/null 2>&1 &&
+           powershell.exe -NoProfile -Command "Test-Path '${letter^^}:\\'" 2>/dev/null | grep -qi True; then
+          sudo mkdir -p "$mount" 2>/dev/null || mkdir -p "$mount" 2>/dev/null || true
+          sudo mount -t drvfs "${letter^^}:" "$mount" 2>/dev/null || \
+            mount -t drvfs "${letter^^}:" "$mount" 2>/dev/null || true
+        fi
+      fi
+      for name in "${DRIVE_ROOT_NAMES[@]}"; do
+        root="$mount/$name"
+        [[ -d "$root" ]] && found+=("$root/models")
+      done
+    done
+  fi
+
+  # 去重
+  local -A seen=()
+  local -a uniq=()
+  for d in "${found[@]+"${found[@]}"}"; do
+    [[ -n "${seen[$d]:-}" ]] && continue
+    seen[$d]=1
+    uniq+=("$d")
+  done
+  printf '%s\n' "${uniq[@]+"${uniq[@]}"}"
+}
+
 # 1. 找到 Drive 里的 models 目录
 if [[ $# -ge 2 ]]; then
   DRV="$2"
 else
-  shopt -s nullglob
-  drives=("$HOME"/Library/CloudStorage/GoogleDrive-*)
+  mapfile -t drives < <(find_drive_models_dirs)
   if [[ ${#drives[@]} -ne 1 ]]; then
-    echo "找到 ${#drives[@]} 个 Google Drive 账号，请用第二个参数指定 models 目录，例如：" >&2
-    for d in "${drives[@]}"; do echo "  \"$d/My Drive/models\"" >&2; done
+    echo "找到 ${#drives[@]} 个 Google Drive models 候选，请用第二个参数指定，例如：" >&2
+    if grep -qi microsoft /proc/version 2>/dev/null; then
+      echo "  （WSL 先挂载 Windows 盘符，中文 Drive 根目录常叫「我的云端硬盘」）" >&2
+      echo "  sudo mkdir -p /mnt/g && sudo mount -t drvfs G: /mnt/g" >&2
+      echo "  $0 $HOST \"/mnt/g/我的云端硬盘/models\"" >&2
+      echo "  $0 $HOST \"/mnt/g/My Drive/models\"" >&2
+    else
+      echo "  $0 $HOST \"\$HOME/Library/CloudStorage/GoogleDrive-你的账号/My Drive/models\"" >&2
+    fi
+    for d in "${drives[@]+"${drives[@]}"}"; do echo "  已找到: $d" >&2; done
     exit 1
   fi
-  DRV="${drives[0]}/My Drive/models"
+  DRV="${drives[0]}"
   echo "使用 Drive 目录: $DRV（必须和 Colab 是同一个 Google 账号）"
 fi
 mkdir -p "$DRV"

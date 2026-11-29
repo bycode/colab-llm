@@ -1,0 +1,10 @@
+{
+  "mode": "gpu",
+  "max_tries": 0, 
+  "session": "gpu-a100",
+  "gpu": "A100",
+  "min_vram": 40,
+  "high_mem": false,
+  "model_dir": "JonathanColetti/Qwen3.8-27B-Uncensored-GGUF",
+  "model_file": "Qwen3.8-27B-Uncensored-Q8_0.gguf"
+}

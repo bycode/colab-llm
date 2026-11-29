@@ -1,0 +1,16 @@
+{
+  "mode": "test-gpu",
+  "session": "grab-gpu-test",
+  "gpu": "T4",
+  "min_vram": 14,
+  "high_mem": false,
+  "max_tries": 5,
+  "drive_mount": "/content/drive",
+  "models_dir": "/content/drive/MyDrive/models",
+  "model_dir": "bartowski/Qwen2.5-0.5B-Instruct-GGUF",
+  "model_file": "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+  "local_models": "/content/models",
+  "no_copy": false,
+  "chat": false,
+  "no_monitor": false
+}

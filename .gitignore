@@ -1,8 +1,36 @@
+# 敏感配置与密钥
 .env
+.env.*
+!.env.example
 secrets.json
+**/secrets.json
+*secret*.json
+credentials.json
+*.pem
+*.key
+*.p12
+
+# 本地私有 profile（避免误提交个人配置）
+profiles/*.local.json
+
+# 模型权重、二进制与大文件缓存
+models/
+*.gguf
+*.bin
+*.partial
+*.tar.gz
+
+# 日志与临时文件
+*.log
+*.tmp
+
+# Python / Jupyter / 系统杂项
 __pycache__/
+*.py[cod]
+.pytest_cache/
 .ipynb_checkpoints/
-.DS_Store
 .venv/
 venv/
-models/
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,4 @@
+{
+  "mode": "test-gpu",
+  "max_tries": 5
+}
