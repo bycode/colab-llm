@@ -1,7 +1,7 @@
 {
   "mode": "gpu",
   "max_tries": 0, 
-  "session": "gpu-a100",
+  "session": "gpu-t4",
   "gpu": "T4",
   "min_vram": 16,
   "high_mem": true,
