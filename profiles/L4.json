@@ -1,0 +1,9 @@
+{
+  "mode": "gpu",
+  "max_tries": 0, 
+  "session": "gpu-l4",
+  "gpu": "L4",
+  "min_vram": 24,
+  "model_dir": "JonathanColetti/Qwen3.8-27B-Uncensored-GGUF",
+  "model_file": "Qwen3.8-27B-Uncensored-Q5_K_M.gguf"
+}
